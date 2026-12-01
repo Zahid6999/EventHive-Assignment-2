@@ -1,9 +1,9 @@
-import type { JwtPayload } from "jsonwebtoken";
+export type UserRole = "attendee" | "organizer";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: JwtPayload;
+      user?: { id: number; role: UserRole };
     }
   }
 }
