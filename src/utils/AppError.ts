@@ -1,12 +1,18 @@
-export type FieldError = { field: string; message: string };
+export interface ErrorDetail {
+  field: string;
+  message: string;
+}
 
 export class AppError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    message: string,
-    public readonly errors?: FieldError[],
-  ) {
+  public readonly statusCode: number;
+  public readonly errors?: ErrorDetail[];
+
+  constructor(statusCode: number, message: string, errors?: ErrorDetail[]) {
     super(message);
-    this.name = "AppError";
+    this.statusCode = statusCode;
+    if (errors) {
+      this.errors = errors;
+    }
+    Error.captureStackTrace(this, this.constructor);
   }
 }

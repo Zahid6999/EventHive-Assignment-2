@@ -1,8 +1,16 @@
-export type Role = "attendee" | "organizer";
-
 export interface CreateUser {
   name: string;
   email: string;
   password: string;
-  role: Role;
+  role?: "attendee" | "organizer";
+}
+
+export interface ValidationError {
+  field: string;
+  message: string;
+}
+
+export interface LoginUser {
+  email: string;
+  password: string;
 }

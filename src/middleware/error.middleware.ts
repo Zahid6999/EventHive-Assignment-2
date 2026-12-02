@@ -1,29 +1,56 @@
-import type { ErrorRequestHandler, RequestHandler } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/AppError";
 
-export const notFoundHandler: RequestHandler = (req, res) => {
-  res.status(404).json({
+export const errorHandler = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  let status_code = 500;
+  let message = "Internal Server Error";
+  let errors: { field: string; message: string }[] | undefined = undefined;
+
+  if (err instanceof AppError) {
+    status_code = err.statusCode;
+    message = err.message;
+    errors = err.errors;
+  } else if (err?.code === "23505") {
+    // postgreSQL unique violation
+    status_code = 409;
+    message = "Duplicate entry already exists";
+  } else if (
+    err?.code === "22P02" ||
+    err?.code === "23514" ||
+    err?.code === "23502"
+  ) {
+    status_code = 400;
+    message = "Invalid input data";
+  }
+
+  const response_body: {
+    success: boolean;
+    message: string;
+    errors?: { field: string; message: string }[];
+  } = {
     success: false,
-    message: `Route ${req.method} ${req.originalUrl} not found`,
-  });
+    message,
+  };
+
+  if (errors && errors.length > 0) {
+    response_body.errors = errors;
+  }
+
+  res.status(status_code).json(response_body);
 };
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-      ...(err.errors ? { errors: err.errors } : {}),
-    });
-    return;
-  }
-
-  // body-parser: malformed JSON
-  if (err?.type === "entity.parse.failed") {
-    res.status(400).json({ success: false, message: "Invalid JSON body" });
-    return;
-  }
-
-  console.error(err); // log internally, never expose stack/SQL to the client
-  res.status(500).json({ success: false, message: "Internal server error" });
+export const notFoundHandler = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.originalUrl}`,
+  });
 };
