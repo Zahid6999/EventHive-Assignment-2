@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import jwt, { type SignOptions } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { pool } from "../../config/db";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/AppError";
@@ -52,10 +52,7 @@ const login_user_into_db = async (user_data: LoginUser) => {
   };
 
   const token = jwt.sign(user_payload, env.jwt_secret as string, {
-    expiresIn: env.jwt_expires_in as Exclude<
-      SignOptions["expiresIn"],
-      undefined
-    >,
+    expiresIn: env.jwt_expires_in as any,
   });
 
   delete user.rows[0].password;

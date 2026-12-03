@@ -5,11 +5,6 @@ export interface CreateUser {
   role?: "attendee" | "organizer";
 }
 
-export interface ValidationError {
-  field: string;
-  message: string;
-}
-
 export interface LoginUser {
   email: string;
   password: string;

@@ -9,12 +9,10 @@ export const errorHandler = (
 ) => {
   let status_code = 500;
   let message = "Internal Server Error";
-  let errors: { field: string; message: string }[] | undefined = undefined;
 
   if (err instanceof AppError) {
     status_code = err.statusCode;
     message = err.message;
-    errors = err.errors;
   } else if (err?.code === "23505") {
     // postgreSQL unique violation
     status_code = 409;
@@ -29,20 +27,19 @@ export const errorHandler = (
     message = "Invalid input data";
   }
 
-  const response_body: {
-    success: boolean;
-    message: string;
-    errors?: { field: string; message: string }[];
-  } = {
-    success: false,
-    message,
-  };
-
-  if (errors && errors.length > 0) {
-    response_body.errors = errors;
+  if (err instanceof AppError && err.errors) {
+    res.status(status_code).json({
+      success: false,
+      message,
+      errors: err.errors,
+    });
+    return;
   }
 
-  res.status(status_code).json(response_body);
+  res.status(status_code).json({
+    success: false,
+    message,
+  });
 };
 
 export const notFoundHandler = (
