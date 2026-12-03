@@ -22,7 +22,8 @@ export const errorHandler = (
   } else if (
     err?.code === "22P02" ||
     err?.code === "23514" ||
-    err?.code === "23502"
+    err?.code === "23502" ||
+    err?.code === "22007"
   ) {
     status_code = 400;
     message = "Invalid input data";

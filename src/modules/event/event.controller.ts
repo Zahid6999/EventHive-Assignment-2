@@ -62,7 +62,99 @@ const get_all_events = async (
   }
 };
 
+const get_single_event = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const event_id = Number(req.params.id);
+
+    if (!Number.isInteger(event_id) || event_id <= 0) {
+      throw new AppError(400, "Invalid event id");
+    }
+
+    const event = await event_service.get_single_event_from_db(event_id);
+
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const update_event = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const organizer_id = req.user?.id;
+    if (!organizer_id) {
+      throw new AppError(401, "Unauthorized access");
+    }
+    const event_id = Number(req.params.id);
+
+    if (!Number.isInteger(event_id) || event_id <= 0) {
+      throw new AppError(400, "Invalid event id");
+    }
+
+    if (!req.body || Object.keys(req.body).length === 0) {
+      throw new AppError(400, "At least one field is required to update");
+    }
+
+    const updated_event = await event_service.update_event_in_db(
+      event_id,
+      organizer_id,
+      req.body,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: updated_event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const delete_event = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const organizer_id = req.user?.id;
+    if (!organizer_id) {
+      throw new AppError(401, "Unauthorized access");
+    }
+
+    const event_id = Number(req.params.id);
+
+    if (!Number.isInteger(event_id) || event_id <= 0) {
+      throw new AppError(400, "Invalid event id");
+    }
+
+    await event_service.delete_event_from_db(event_id, organizer_id);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const event_controller = {
   create_event,
   get_all_events,
+  get_single_event,
+  update_event,
+  delete_event,
 };
