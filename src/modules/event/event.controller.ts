@@ -14,7 +14,7 @@ const create_event = async (
     }
 
     const { title, description, category, date, location, total_seats, price } =
-      req.body;
+      req.body ?? {};
 
     if (
       !title ||

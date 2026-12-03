@@ -4,7 +4,7 @@ import { auth_service } from "./auth.service";
 
 const create_user = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role } = req.body ?? {};
 
     if (!name || !email || !password) {
       throw new AppError(400, "Name, email, and password are required");
@@ -28,7 +28,7 @@ const create_user = async (req: Request, res: Response, next: NextFunction) => {
 
 const login_user = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     if (!email || !password) {
       throw new AppError(400, "Email and password are required");
