@@ -15,6 +15,7 @@ const create_user = async (req: Request, res: Response, next: NextFunction) => {
     }
 
     const result = await auth_service.create_user_in_db(req.body);
+
     res.status(201).json({
       success: true,
       message: "User registered successfully",

@@ -29,6 +29,18 @@ const create_event_in_db = async (
   return event.rows[0];
 };
 
+const get_all_events_from_db = async (search?: string) => {
+  if (search) {
+    return await pool.query(
+      `SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC`,
+      [`%${search}%`],
+    );
+  } else {
+    return await pool.query(`SELECT * FROM events ORDER BY created_at DESC`);
+  }
+};
+
 export const event_service = {
   create_event_in_db,
+  get_all_events_from_db,
 };
