@@ -3,7 +3,7 @@
 Event and ticket booking backend. Organizers create events, attendees book tickets, and seat counts stay in sync with every booking and cancellation.
 
 - **GitHub:** https://github.com/Zahid6999/EventHive-Assignment-2
-- **Live URL:** _add Render/Railway URL here_
+- **Live URL:** https://eventhive-api-eta.vercel.app
 - **Interview video:** https://drive.google.com/drive/folders/1EGwukbmn-0AMr3kQgg44uoYiUQ9-0qLR
 
 ## Tech stack
