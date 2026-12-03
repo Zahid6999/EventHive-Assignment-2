@@ -4,7 +4,7 @@ Event and ticket booking backend. Organizers create events, attendees book ticke
 
 - **GitHub:** https://github.com/Zahid6999/EventHive-Assignment-2
 - **Live URL:** _add Render/Railway URL here_
-- **Interview video:** _add video link here_
+- **Interview video:** https://drive.google.com/drive/folders/1EGwukbmn-0AMr3kQgg44uoYiUQ9-0qLR
 
 ## Tech stack
 

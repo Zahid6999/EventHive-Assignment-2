@@ -61,60 +61,59 @@ const get_my_bookings_from_db = async (attendee_id: number) => {
     [attendee_id],
   );
 
-  return result.rows.map((row) => ({
-    id: row.id,
-    event: {
-      id: row.event_id,
-      title: row.title,
-      date: row.date,
-      location: row.location,
-    },
-    tickets_booked: row.tickets_booked,
-    total_price: row.total_price,
-    status: row.status,
-    created_at: row.created_at,
-  }));
+  const bookings = result.rows.map((booking) => {
+    return {
+      id: booking.id,
+      event: {
+        id: booking.event_id,
+        title: booking.title,
+        date: booking.date,
+        location: booking.location,
+      },
+      tickets_booked: booking.tickets_booked,
+      total_price: booking.total_price,
+      status: booking.status,
+      created_at: booking.created_at,
+    };
+  });
+
+  return bookings;
 };
 
 const cancel_booking_in_db = async (booking_id: number, attendee_id: number) => {
-  const booking = await pool.query(`SELECT * FROM bookings WHERE id = $1`, [
-    booking_id,
-  ]);
+  const result = await pool.query(
+    `SELECT b.*, e.date FROM bookings b
+       JOIN events e ON e.id = b.event_id
+       WHERE b.id = $1`,
+    [booking_id],
+  );
 
-  if (booking.rowCount === 0) {
+  if (result.rowCount === 0) {
     throw new AppError(404, "Booking not found");
   }
 
-  if (booking.rows[0].attendee_id !== attendee_id) {
+  const booking = result.rows[0];
+
+  if (booking.attendee_id !== attendee_id) {
     throw new AppError(403, "You can only cancel your own bookings");
   }
 
-  if (booking.rows[0].status === "cancelled") {
+  if (booking.status === "cancelled") {
     throw new AppError(409, "Booking is already cancelled");
   }
 
-  const event = await pool.query(`SELECT date FROM events WHERE id = $1`, [
-    booking.rows[0].event_id,
-  ]);
-
-  if (new Date(event.rows[0].date) < new Date()) {
+  if (new Date(booking.date) < new Date()) {
     throw new AppError(400, "Event has already passed");
   }
 
   const cancelled = await pool.query(
-    `UPDATE bookings SET status = 'cancelled', updated_at = NOW()
-       WHERE id = $1 AND status = 'confirmed' RETURNING *`,
+    `UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *`,
     [booking_id],
   );
 
-  if (cancelled.rowCount === 0) {
-    throw new AppError(409, "Booking is already cancelled");
-  }
-
   await pool.query(
-    `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW()
-       WHERE id = $2`,
-    [booking.rows[0].tickets_booked, booking.rows[0].event_id],
+    `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
+    [booking.tickets_booked, booking.event_id],
   );
 
   return cancelled.rows[0];
